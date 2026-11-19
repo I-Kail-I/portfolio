@@ -42,7 +42,8 @@ export function useUpdateAdminWork() {
   return useMutation({
     mutationKey: ['admin-works-update'],
     mutationFn: updateAdminWork,
-    onSuccess: () => {
+    onSuccess: (updatedWork, variables) => {
+      queryClient.setQueryData(['admin-works', variables.id], updatedWork);
       queryClient.invalidateQueries({ queryKey: ['admin-works'] });
     },
   });

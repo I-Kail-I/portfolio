@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
 import { Reveal } from '@/components/reveal';
 import { useWorkByName } from '../_hooks/hook.client';
-import { WorkMarkdown } from '../_components/work-markdown';
+import { MarkdownPreview } from '@/components/markdown-preview';
 import { WorkDetailSkeleton } from '../_components/work-detail-skeleton';
 import { toast } from '@/components/ui/toast';
 import { imageFileUrl } from '@/lib/images';
@@ -112,13 +112,13 @@ export function WorkDetailSection({ name }: Props) {
           </Reveal>
 
           {/* README / content as markdown */}
-          <Reveal delay={0.25} className='mx-auto mt-16 max-w-3xl'>
-            <WorkMarkdown content={data.content} />
+          <Reveal delay={0.25} className='mx-auto mt-24 max-w-5xl'>
+            <MarkdownPreview markdown={data.content} />
           </Reveal>
 
           <Reveal
             delay={0.3}
-            className='mx-auto mt-16 max-w-3xl border-t pt-8 text-muted-foreground text-sm'
+            className='mx-auto mt-24 max-w-5xl border-t pt-8 text-muted-foreground text-sm'
           >
             <p>
               Last updated: {new Date(data.updated_at).toLocaleDateString()} · Created:{' '}

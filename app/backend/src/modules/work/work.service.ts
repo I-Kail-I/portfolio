@@ -60,9 +60,15 @@ export class WorkService {
   }
 
   async update(id: string, updateWorkDto: UpdateWorkDto) {
+    const { image_id, ...data } = updateWorkDto;
     const work = await this.prisma.work.update({
       where: { id },
-      data: { ...updateWorkDto },
+      data: {
+        ...data,
+        ...(image_id !== undefined
+          ? { image: { connect: { id: image_id } } }
+          : { image: { disconnect: true } }),
+      },
     });
     await this.invalidateWorkCache(id);
     return work;

@@ -59,9 +59,15 @@ export class BlogService {
   }
 
   async update(id: string, updateBlogDto: UpdateBlogDto) {
+    const { image_id, ...data } = updateBlogDto;
     const blog = await this.prisma.blog.update({
       where: { id },
-      data: { ...updateBlogDto },
+      data: {
+        ...data,
+        ...(image_id !== undefined
+          ? { image: { connect: { id: image_id } } }
+          : { image: { disconnect: true } }),
+      },
     });
     await this.invalidateBlogCache(id);
     return blog;

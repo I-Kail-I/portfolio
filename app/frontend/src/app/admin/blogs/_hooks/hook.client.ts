@@ -42,7 +42,8 @@ export function useUpdateAdminBlog() {
   return useMutation({
     mutationKey: ['admin-blogs-update'],
     mutationFn: updateAdminBlog,
-    onSuccess: () => {
+    onSuccess: (updatedBlog, variables) => {
+      queryClient.setQueryData(['admin-blogs', variables.id], updatedBlog);
       queryClient.invalidateQueries({ queryKey: ['admin-blogs'] });
     },
   });
