@@ -17,11 +17,13 @@ export function Reveal({
   delay = 0,
   className,
   once = true,
+  amount = 0.3,
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
   once?: boolean;
+  amount?: number | 'some' | 'all';
 }) {
   return (
     <motion.div
@@ -29,7 +31,7 @@ export function Reveal({
       variants={variants}
       initial='hidden'
       whileInView='visible'
-      viewport={{ once: once, amount: 0.3 }}
+      viewport={{ once: once, amount }}
       className={className}
     >
       {children}

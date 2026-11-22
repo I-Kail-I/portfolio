@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
 
-export const SelectedWorkSchema = z.object({
+export const SelectedWorkSchema = z.looseObject({
   id: z.string(),
   name: z.string(),
   content: z.string(),

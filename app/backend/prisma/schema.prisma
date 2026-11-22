@@ -53,7 +53,7 @@ model Work {
   badge       String[]
   is_selected Boolean  @default(false)
   hover_text  String
-  image       Image?    @relation(fields: [image_id], references: [id], onDelete: Cascade)
+  image       Image?    @relation(fields: [image_id], references: [id])
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
 

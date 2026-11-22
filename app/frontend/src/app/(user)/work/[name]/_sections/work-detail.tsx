@@ -112,7 +112,7 @@ export function WorkDetailSection({ name }: Props) {
           </Reveal>
 
           {/* README / content as markdown */}
-          <Reveal delay={0.25} className='mx-auto mt-24 max-w-5xl'>
+          <Reveal delay={0.25} amount='some' className='mx-auto mt-24 max-w-5xl'>
             <MarkdownPreview markdown={data.content} />
           </Reveal>
 

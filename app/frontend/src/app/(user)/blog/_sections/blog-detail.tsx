@@ -109,13 +109,13 @@ export function BlogDetailSection({ title }: Props) {
             </div>
           </Reveal>
 
-          <Reveal delay={0.25} className='mx-auto mt-16 max-w-3xl'>
+          <Reveal delay={0.25} amount='some' className='mx-auto mt-24 max-w-5xl'>
             <MarkdownPreview markdown={data.content} />
           </Reveal>
 
           <Reveal
             delay={0.3}
-            className='mx-auto mt-16 max-w-3xl border-t pt-8 text-muted-foreground text-sm'
+            className='mx-auto mt-24 max-w-5xl border-t pt-8 text-muted-foreground text-sm'
           >
             <p>
               Last updated: {new Date(data.updated_at).toLocaleDateString()} · Created:{' '}

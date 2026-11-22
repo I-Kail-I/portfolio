@@ -31,7 +31,7 @@ export function ReadmeEditor({
       />
       <MarkdownPreview
         markdown={value}
-        className={cn('rounded-3xl border p-4', minHeightClassName)}
+        className={cn('mx-auto w-full max-w-5xl', minHeightClassName)}
       />
     </div>
   );

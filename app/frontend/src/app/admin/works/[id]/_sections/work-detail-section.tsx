@@ -149,7 +149,7 @@ export function WorkDetailSection({ id }: { id: string }) {
                       </p>
                     )}
                   </div>
-                  <MarkdownPreview markdown={work.content} />
+                  <MarkdownPreview markdown={work.content} className='mx-auto w-full max-w-5xl' />
                 </CardContent>
               </>
             )}

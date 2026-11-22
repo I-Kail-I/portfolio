@@ -14,7 +14,7 @@ async function seedings() {
       name: faker.company.name(),
       content: faker.lorem.paragraphs(10),
       description: faker.lorem.sentence(),
-      image_url: faker.image.url(),
+      image_url: faker.image.url({ width: 1000, height: 600 }),
       image_id: null,
       badge: [faker.word.sample(), faker.word.sample()],
       is_selected: faker.datatype.boolean(),
@@ -34,7 +34,7 @@ async function seedings() {
       badge: [faker.word.sample(), faker.word.sample()],
       content: faker.lorem.paragraphs(10),
       description: faker.lorem.sentence(),
-      image_url: faker.image.url(),
+      image_url: faker.image.url({ width: 1000, height: 600 }),
       image_id: null,
       hover_text: faker.lorem.words(3),
     });

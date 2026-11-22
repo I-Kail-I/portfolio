@@ -51,7 +51,7 @@ export function WorkSection() {
                     title={work.name}
                     description={work.description}
                     hoverText={work.hover_text}
-                    imageUrl={imageFileUrl(work.image_id)}
+                    imageUrl={imageFileUrl(work.image_id ?? '')}
                     link={`/work/${work.name.toLowerCase().split(' ').join('-')}`}
                     badge={work.badge}
                   />

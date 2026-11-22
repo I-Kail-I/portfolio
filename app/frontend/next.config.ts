@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/noDefaultExport: () */
 import type { NextConfig } from 'next';
 import { isDevelopment } from '@/utils/check-env';
 
@@ -6,6 +7,9 @@ const API_PREFIX: string = process.env.NEXT_PUBLIC_API_PREFIX ?? '';
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Dev-only: allow the ngrok tunnel host to load `/_next/*` resources.
+  // Without this, `next dev` answers those requests with 403 "Unauthorized".
+  allowedDevOrigins: ['**.ngrok-free.dev'],
   async rewrites() {
     return [
       {

@@ -139,7 +139,7 @@ export function BlogDetailSection({ id }: { id: string }) {
                       </p>
                     )}
                   </div>
-                  <MarkdownPreview markdown={blog.content} />
+                  <MarkdownPreview markdown={blog.content} className='mx-auto w-full max-w-5xl' />
                 </CardContent>
               </>
             )}

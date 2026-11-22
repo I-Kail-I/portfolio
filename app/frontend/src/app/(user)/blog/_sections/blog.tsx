@@ -51,7 +51,7 @@ export function BlogSection() {
                     title={blog.title}
                     description={blog.description}
                     hoverText={blog.hover_text}
-                    imageUrl={imageFileUrl(blog.image_id)}
+                    imageUrl={imageFileUrl(blog.image_id ?? '')}
                     link={`/blog/${blog.title.toLowerCase().split(' ').join('-')}`}
                     badge={blog.badge}
                   />

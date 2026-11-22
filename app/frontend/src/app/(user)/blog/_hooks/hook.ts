@@ -7,9 +7,16 @@ export async function fetchBlogs(): Promise<BlogType[]> {
   return BlogListSchema.parse(response.data);
 }
 
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 function slugToTitle(slug: string): string {
-  const decoded = decodeURIComponent(slug);
-  return decoded
+  return slug
     .split('-')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
@@ -19,8 +26,11 @@ function slugify(title: string): string {
   return title.toLowerCase().split(' ').join('-');
 }
 
-export async function fetchBlogByTitle(slug: string): Promise<BlogType> {
-  const decodedTitle = decodeURIComponent(slug).replace(/-/g, ' ');
+export async function fetchBlogByTitle(rawSlug: string): Promise<BlogType> {
+  // Next can hand us the raw (percent-encoded) dynamic segment, e.g. `%3A`.
+  // Decode once so every candidate and the fallback compare against the data.
+  const slug = decodeSlug(rawSlug);
+  const decodedTitle = slug.replace(/-/g, ' ');
   const titleName = slugToTitle(slug);
 
   const candidates = [titleName, decodedTitle, slug];

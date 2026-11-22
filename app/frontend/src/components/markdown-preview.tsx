@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { markdownToHtml } from '@/lib/marked';
 import { cn } from '@/lib/utils';
 
 /**
@@ -13,9 +12,14 @@ export function MarkdownPreview({ markdown, className }: { markdown: string; cla
 
   useEffect(() => {
     let cancelled = false;
-    markdownToHtml(markdown).then((result) => {
-      if (!cancelled) setHtml(result);
-    });
+    // Import lazily so DOMPurify/jsdom are never evaluated during SSR.
+    // In the standalone production build jsdom's traced files are missing,
+    // which otherwise crashes full-page loads of markdown pages.
+    import('@/lib/marked')
+      .then(({ markdownToHtml }) => markdownToHtml(markdown))
+      .then((result) => {
+        if (!cancelled) setHtml(result);
+      });
     return () => {
       cancelled = true;
     };

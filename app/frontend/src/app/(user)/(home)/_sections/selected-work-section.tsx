@@ -48,7 +48,7 @@ export function SelectedWorkSection() {
                   title={card.name ?? 'title'}
                   link={`/work/${card.name.toLowerCase().split(' ').join('-')}`}
                   badge={card.badge}
-                  imageUrl={imageFileUrl(card.image_id)}
+                  imageUrl={imageFileUrl(card.image_id ?? '')}
                   hoverText={card.hover_text}
                 />
               </Reveal>
