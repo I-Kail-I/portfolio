@@ -27,7 +27,7 @@ export function OfferCard({
   return (
     <div
       className={cn(
-        'mx-auto flex min-h-135 w-full max-w-92.5 scroll-mt-28 flex-col rounded-[28px] p-8 text-neutral-900 lg:max-w-125 lg:scroll-mt-32 lg:p-9',
+        'mx-auto flex min-h-180 w-full max-w-92.5 scroll-mt-28 flex-col rounded-[28px] p-8 text-neutral-900 lg:max-w-125 lg:scroll-mt-32 lg:p-9',
         className,
       )}
       id={htmlId}

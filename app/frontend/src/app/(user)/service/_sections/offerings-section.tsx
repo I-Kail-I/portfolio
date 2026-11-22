@@ -44,7 +44,7 @@ export function OfferingsSection() {
           </p>
         </Reveal>
 
-        <div className='mx-55 mt-12 grid gap-6 max-lg:mx-0 lg:mt-20 lg:grid-cols-2'>
+        <div className='mx-55 mt-12 grid gap-6 max-lg:mx-0 md:mt-20 md:grid-cols-2'>
           {offers.map((offer, index) => (
             <Reveal key={offer.id} delay={index * 0.12}>
               <OfferCard {...offer} />

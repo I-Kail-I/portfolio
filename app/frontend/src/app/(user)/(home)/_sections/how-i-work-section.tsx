@@ -46,7 +46,7 @@ export function HowIWorkSection() {
         </div>
 
         {/* MOBILE STICKY STEP-TRACKER */}
-        <div className='sticky top-0 z-10 max-lg:block lg:hidden'>
+        <div className='sticky top-0 z-10 block md:hidden'>
           <div className='bg-background/80 py-4 backdrop-blur-sm'>
             {/* progress track with numbered stops */}
             <div className='relative flex items-center justify-between'>
@@ -72,6 +72,7 @@ export function HowIWorkSection() {
                           className='absolute inset-0 rounded-full bg-orange-200'
                         />
                       )}
+
                       <span
                         className={`relative font-semibold text-xs transition-colors duration-300 ${
                           isActive
@@ -107,10 +108,12 @@ export function HowIWorkSection() {
           </div>
         </div>
 
-        <div className='mx-55 grid gap-24 max-lg:mx-0 max-lg:px-5 lg:grid-cols-[minmax(0,1fr)_3fr]'>
-          <div className='hidden lg:block'>
+        {/* MAIN CONTENT */}
+        <div className='mx-0 grid gap-12 px-5 md:mx-8 md:grid-cols-[minmax(0,1fr)_3fr] md:gap-16 md:px-0 lg:mx-55 lg:gap-24'>
+          {/* DESKTOP / TABLET STICKY NUMBER */}
+          <div className='hidden md:block'>
             <div className='sticky top-0 flex h-screen items-center'>
-              <span className='overflow-hidden font-semibold text-[12rem] leading-none'>
+              <span className='overflow-hidden font-semibold leading-none md:text-[7rem] lg:text-[12rem]'>
                 <AnimatePresence mode='popLayout'>
                   <motion.span
                     key={activeIndex}
@@ -127,6 +130,7 @@ export function HowIWorkSection() {
             </div>
           </div>
 
+          {/* TEXT BLOCKS */}
           <div>
             {texts.map((text, index) => (
               <TextBlock key={text.id} text={text} index={index} onActive={setActiveIndex} />
