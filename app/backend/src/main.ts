@@ -15,7 +15,7 @@ async function bootstrap() {
 
   const PORT = Number(process.env.PORT ?? 8000);
 
-  app.enableCors(process.env.FRONTEND_URL)
+  app.enableCors({ origin: process.env.FRONTEND_URL });
 
   // Enable and app using helper
   app.useLogger(app.get(Logger));
