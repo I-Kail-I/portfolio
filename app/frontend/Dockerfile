@@ -1,6 +1,5 @@
 FROM oven/bun:1-slim@sha256:e0ee68d16ccb9927bf02aa7dd8fd4bf3369ee6d46da04faa72b05ce8bfd135f6 AS base
 
-
 USER root
 WORKDIR /app
 

@@ -16,13 +16,13 @@ services:
     image: redis:8.8.4e@sha256:1273af45b299d2b8b60d0e400d90aa6c2c5b1794f01d6a7ca60ff3ba6e65efb5
     container_name: Cache_dev
     restart: unless-stopped
-    command: redis-server --requirepass ${REDIS_PASSWORD:-my_secure_password}
+    command: redis-server --requirepass development_redis_password
     ports:
       - "6379:6379"
     volumes:
       - redis_data_dev:/data
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PASSWORD: development_redis_password
 
 volumes:
   postgres_data_dev:

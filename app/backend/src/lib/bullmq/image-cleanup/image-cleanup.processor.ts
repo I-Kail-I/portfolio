@@ -5,7 +5,9 @@ import { isAbsolute, join } from 'node:path';
 import { unlink } from 'node:fs/promises';
 import { PrismaService } from '@/lib/prisma/prisma.service';
 import { RedisService } from '@/lib/redis/redis.service';
+import { isProduction } from '@/utils/check-env';
 import { UPLOAD_DIR } from '@/modules/file-upload/storage/image-storage';
+import { deleteImageObject, imageObjectKey } from '@/modules/file-upload/storage/s3-storage';
 import { ALL_IMAGE_CACHE_KEY } from '@/modules/image/image.service';
 import { IMAGE_CLEANUP_JOB, IMAGE_CLEANUP_QUEUE } from './image-cleanup.constants';
 
@@ -49,6 +51,18 @@ export class ImageCleanupProcessor extends WorkerHost {
   }
 
   private async removeFile(image: { file_path: string; file_name: string }): Promise<void> {
+    if (isProduction) {
+      const keys = new Set<string>();
+      if (image.file_path) {
+        keys.add(image.file_path);
+      }
+      if (image.file_name) {
+        keys.add(imageObjectKey(image.file_name));
+      }
+      await Promise.allSettled([...keys].map((key) => deleteImageObject(key)));
+      return;
+    }
+
     const candidates = new Set<string>();
     if (image.file_path) {
       candidates.add(
