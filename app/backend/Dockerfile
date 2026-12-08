@@ -6,33 +6,28 @@ WORKDIR /app
 # ===== BUILD STAGE =====
 FROM base AS builder
 
-# Copy manifests for caching
-COPY package.json bun.lock ./
-COPY app/backend/package.json ./app/backend/
-
-# Install dependencies
-RUN bun install --frozen-lockfile
+# Install dependencies (this context is the backend package itself)
+COPY package.json ./
+RUN bun install
 
 # Copy source code
-COPY app/backend ./app/backend
+COPY . .
 
 # Build backend app & generate database client
-RUN bun run --filter backend db:generate
-RUN bun run --filter backend build
+RUN bun run db:generate
+RUN bun run build
 
 
 # ===== PRODUCTION STAGE =====
 FROM base AS prod
 
-# Copy manifests for production install
-COPY package.json bun.lock ./
-COPY app/backend/package.json ./app/backend/
-
-# Install production dependencies only
-RUN bun install --frozen-lockfile --production --filter backend
+# Install production dependencies only, reusing the resolved lockfile
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 # Compiled build from builder
-COPY --from=builder /app/app/backend/dist ./app/backend/dist
+COPY --from=builder /app/dist ./dist
 
 EXPOSE 8000
-CMD ["bun", "run", "--filter", "backend", "start:prod"]
+CMD ["bun", "dist/main.js"]
