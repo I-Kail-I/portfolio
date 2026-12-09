@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as motion from 'motion/react-client';
@@ -37,39 +38,48 @@ export function HowIWorkSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <div className='mt-24 w-full lg:mt-45'>
-      <div className='container mx-auto'>
-        <div className='font-semibold text-muted-foreground text-xs uppercase'>
+    <div className="mt-24 w-full lg:mt-45">
+      <div className="container mx-auto">
+        {/* SECTION HEADING */}
+        <div className="font-semibold text-muted-foreground text-xs uppercase">
           <Reveal>
             <p>HOW I WORK</p>
           </Reveal>
         </div>
 
-        {/* MOBILE STICKY STEP-TRACKER */}
-        <div className='sticky top-0 z-10 block md:hidden'>
-          <div className='bg-background/80 py-4 backdrop-blur-sm'>
-            {/* progress track with numbered stops */}
-            <div className='relative flex items-center justify-between'>
-              <div className='absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-border' />
+        {/* MOBILE / TABLET STICKY STEP TRACKER */}
+        <div className="sticky top-0 z-10 block lg:hidden">
+          <div className="bg-background/80 py-4 backdrop-blur-sm">
+            <div className="relative flex items-center justify-between">
+              <div className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-border" />
 
               {texts.map((text, index) => {
                 const isActive = index === activeIndex;
                 const isDone = index < activeIndex;
 
                 return (
-                  <div key={text.id} className='relative z-10 flex items-center justify-center'>
+                  <div
+                    key={text.id}
+                    className="relative z-10 flex items-center justify-center"
+                  >
                     <motion.div
                       animate={{
                         scale: isActive ? 1 : 0.9,
                       }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                      className='relative flex h-7 w-7 items-center justify-center rounded-full bg-background'
+                      transition={{
+                        duration: 0.3,
+                        ease: 'easeOut',
+                      }}
+                      className="relative flex h-7 w-7 items-center justify-center rounded-full bg-background"
                     >
                       {isActive && (
                         <motion.div
-                          layoutId='active-step-pill'
-                          transition={{ duration: 0.4, ease: 'easeOut' }}
-                          className='absolute inset-0 rounded-full bg-orange-200'
+                          layoutId="active-step-pill"
+                          transition={{
+                            duration: 0.4,
+                            ease: 'easeOut',
+                          }}
+                          className="absolute inset-0 rounded-full bg-orange-200"
                         />
                       )}
 
@@ -90,16 +100,19 @@ export function HowIWorkSection() {
               })}
             </div>
 
-            {/* crossfading title of the active step */}
-            <div className='mt-4 overflow-hidden'>
-              <AnimatePresence mode='wait'>
+            {/* ACTIVE STEP TITLE */}
+            <div className="mt-4 overflow-hidden">
+              <AnimatePresence mode="wait">
                 <motion.p
                   key={activeIndex}
                   initial={{ y: 12, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -12, opacity: 0 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  className='text-balance font-semibold text-lg leading-snug'
+                  transition={{
+                    duration: 0.35,
+                    ease: 'easeOut',
+                  }}
+                  className="text-balance font-semibold text-lg leading-snug"
                 >
                   {texts[activeIndex].title}
                 </motion.p>
@@ -109,19 +122,23 @@ export function HowIWorkSection() {
         </div>
 
         {/* MAIN CONTENT */}
-        <div className='mx-0 grid gap-12 px-5 md:mx-8 md:grid-cols-[minmax(0,1fr)_3fr] md:gap-16 md:px-0 lg:mx-55 lg:gap-24'>
-          {/* DESKTOP / TABLET STICKY NUMBER */}
-          <div className='hidden md:block'>
-            <div className='sticky top-0 flex h-screen items-center'>
-              <span className='overflow-hidden font-semibold leading-none md:text-[7rem] lg:text-[12rem]'>
-                <AnimatePresence mode='popLayout'>
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_3fr] lg:gap-24 lg:px-0">
+
+          {/* DESKTOP STICKY NUMBER */}
+          <div className="hidden lg:block">
+            <div className="sticky top-0 flex h-screen items-center">
+              <span className="overflow-hidden font-semibold leading-none lg:text-[7rem] xl:text-[12rem]">
+                <AnimatePresence mode="popLayout">
                   <motion.span
                     key={activeIndex}
                     initial={{ y: '100%', opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: '-100%', opacity: 0 }}
-                    transition={{ duration: 0.4, ease: 'easeOut' }}
-                    className='block text-orange-200'
+                    transition={{
+                      duration: 0.4,
+                      ease: 'easeOut',
+                    }}
+                    className="block text-orange-200"
                   >
                     0{activeIndex + 1}
                   </motion.span>
@@ -131,11 +148,17 @@ export function HowIWorkSection() {
           </div>
 
           {/* TEXT BLOCKS */}
-          <div>
+          <div className="min-w-0">
             {texts.map((text, index) => (
-              <TextBlock key={text.id} text={text} index={index} onActive={setActiveIndex} />
+              <TextBlock
+                key={text.id}
+                text={text}
+                index={index}
+                onActive={setActiveIndex}
+              />
             ))}
           </div>
+
         </div>
       </div>
     </div>

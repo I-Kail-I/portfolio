@@ -205,7 +205,7 @@ describe('WorkService', () => {
       expect(result).toEqual(work);
       expect(asMock(mockRedis.get)).toHaveBeenCalledWith(cacheKey);
       expect(asMock(mockPrisma.work.findFirstOrThrow)).toHaveBeenCalledWith({
-        where: { name },
+        where: { name: { equals: name, mode: 'insensitive' } },
       });
       expect(asMock(mockRedis.set)).toHaveBeenCalledWith(
         cacheKey,

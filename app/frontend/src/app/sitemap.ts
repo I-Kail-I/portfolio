@@ -15,6 +15,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${siteUrl}/blog`, changeFrequency: 'weekly', priority: 0.8 },
   { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.5 },
   { url: `${siteUrl}/service`, changeFrequency: 'monthly', priority: 0.5 },
+  { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.5 },
 ];
 
 async function fetchList(path: string): Promise<unknown> {

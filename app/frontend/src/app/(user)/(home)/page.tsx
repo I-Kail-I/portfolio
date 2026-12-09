@@ -1,6 +1,6 @@
 import { HeroSection } from './_sections/hero-section';
 import { HowIWorkSection } from './_sections/how-i-work-section';
-import { ServiceSection } from './_sections/service-section';
+import { ServiceSection } from './_sections/ServiceSection';
 import { MovingTextSection } from './_sections/moving-text-section';
 import { SelectedWorkSection } from './_sections/selected-work-section';
 

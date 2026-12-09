@@ -96,7 +96,11 @@ export class WorkService {
       return JSON.parse(cached) as WorkResponseDto;
     }
 
-    const work = await this.prisma.work.findFirstOrThrow({ where: { name } });
+    // Case-insensitive: the frontend derives the lookup name from a slug
+    // (e.g. "unm-logbook" -> "Unm Logbook"), which may differ in casing.
+    const work = await this.prisma.work.findFirstOrThrow({
+      where: { name: { equals: name, mode: 'insensitive' } },
+    });
 
     await this.redis
       .set(key, JSON.stringify(work), 'EX', WORK_CACHE_TTL_SECONDS)

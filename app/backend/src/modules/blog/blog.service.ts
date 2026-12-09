@@ -95,7 +95,11 @@ export class BlogService {
       return JSON.parse(cached) as BlogResponseDto;
     }
 
-    const blog = await this.prisma.blog.findFirstOrThrow({ where: { title } });
+    // Case-insensitive: the frontend derives the lookup title from a slug
+    // (e.g. "my-post" -> "My Post"), which may differ in casing.
+    const blog = await this.prisma.blog.findFirstOrThrow({
+      where: { title: { equals: title, mode: 'insensitive' } },
+    });
 
     await this.redis
       .set(key, JSON.stringify(blog), 'EX', BLOG_CACHE_TTL_SECONDS)

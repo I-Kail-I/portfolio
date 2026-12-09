@@ -60,7 +60,7 @@ export function ServiceCard({
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
       className={cn(
-        'flex min-h-125 flex-col rounded-3xl p-10 text-neutral-900 transition-shadow hover:shadow-2xl lg:p-12',
+        'flex h-full min-h-130 flex-col rounded-3xl p-10 text-neutral-900 transition-shadow hover:shadow-2xl lg:p-12',
         className,
       )}
     >

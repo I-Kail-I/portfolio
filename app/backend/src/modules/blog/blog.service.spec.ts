@@ -199,7 +199,7 @@ describe('BlogService', () => {
       expect(result).toEqual(blog);
       expect(asMock(mockRedis.get)).toHaveBeenCalledWith(cacheKey);
       expect(asMock(mockPrisma.blog.findFirstOrThrow)).toHaveBeenCalledWith({
-        where: { title },
+        where: { title: { equals: title, mode: 'insensitive' } },
       });
       expect(asMock(mockRedis.set)).toHaveBeenCalledWith(
         cacheKey,
