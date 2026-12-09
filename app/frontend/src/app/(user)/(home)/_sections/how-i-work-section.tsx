@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as motion from 'motion/react-client';
@@ -38,30 +37,27 @@ export function HowIWorkSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <div className="mt-24 w-full lg:mt-45">
-      <div className="container mx-auto">
+    <div className='mt-24 w-full lg:mt-45'>
+      <div className='container mx-auto'>
         {/* SECTION HEADING */}
-        <div className="font-semibold text-muted-foreground text-xs uppercase">
+        <div className='font-semibold text-muted-foreground text-xs uppercase'>
           <Reveal>
             <p>HOW I WORK</p>
           </Reveal>
         </div>
 
         {/* MOBILE / TABLET STICKY STEP TRACKER */}
-        <div className="sticky top-0 z-10 block lg:hidden">
-          <div className="bg-background/80 py-4 backdrop-blur-sm">
-            <div className="relative flex items-center justify-between">
-              <div className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-border" />
+        <div className='sticky top-0 z-10 block lg:hidden'>
+          <div className='bg-background/80 py-4 backdrop-blur-sm'>
+            <div className='relative flex items-center justify-between'>
+              <div className='absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-border' />
 
               {texts.map((text, index) => {
                 const isActive = index === activeIndex;
                 const isDone = index < activeIndex;
 
                 return (
-                  <div
-                    key={text.id}
-                    className="relative z-10 flex items-center justify-center"
-                  >
+                  <div key={text.id} className='relative z-10 flex items-center justify-center'>
                     <motion.div
                       animate={{
                         scale: isActive ? 1 : 0.9,
@@ -70,16 +66,16 @@ export function HowIWorkSection() {
                         duration: 0.3,
                         ease: 'easeOut',
                       }}
-                      className="relative flex h-7 w-7 items-center justify-center rounded-full bg-background"
+                      className='relative flex h-7 w-7 items-center justify-center rounded-full bg-background'
                     >
                       {isActive && (
                         <motion.div
-                          layoutId="active-step-pill"
+                          layoutId='active-step-pill'
                           transition={{
                             duration: 0.4,
                             ease: 'easeOut',
                           }}
-                          className="absolute inset-0 rounded-full bg-orange-200"
+                          className='absolute inset-0 rounded-full bg-orange-200'
                         />
                       )}
 
@@ -101,8 +97,8 @@ export function HowIWorkSection() {
             </div>
 
             {/* ACTIVE STEP TITLE */}
-            <div className="mt-4 overflow-hidden">
-              <AnimatePresence mode="wait">
+            <div className='mt-4 overflow-hidden'>
+              <AnimatePresence mode='wait'>
                 <motion.p
                   key={activeIndex}
                   initial={{ y: 12, opacity: 0 }}
@@ -112,7 +108,7 @@ export function HowIWorkSection() {
                     duration: 0.35,
                     ease: 'easeOut',
                   }}
-                  className="text-balance font-semibold text-lg leading-snug"
+                  className='text-balance font-semibold text-lg leading-snug'
                 >
                   {texts[activeIndex].title}
                 </motion.p>
@@ -122,13 +118,12 @@ export function HowIWorkSection() {
         </div>
 
         {/* MAIN CONTENT */}
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_3fr] lg:gap-24 lg:px-0">
-
+        <div className='mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 lg:grid-cols-[minmax(0,1fr)_3fr] lg:gap-24 lg:px-0'>
           {/* DESKTOP STICKY NUMBER */}
-          <div className="hidden lg:block">
-            <div className="sticky top-0 flex h-screen items-center">
-              <span className="overflow-hidden font-semibold leading-none lg:text-[7rem] xl:text-[12rem]">
-                <AnimatePresence mode="popLayout">
+          <div className='hidden lg:block'>
+            <div className='sticky top-0 flex h-screen items-center'>
+              <span className='overflow-hidden font-semibold leading-none lg:text-[7rem] xl:text-[12rem]'>
+                <AnimatePresence mode='popLayout'>
                   <motion.span
                     key={activeIndex}
                     initial={{ y: '100%', opacity: 0 }}
@@ -138,7 +133,7 @@ export function HowIWorkSection() {
                       duration: 0.4,
                       ease: 'easeOut',
                     }}
-                    className="block text-orange-200"
+                    className='block text-orange-200'
                   >
                     0{activeIndex + 1}
                   </motion.span>
@@ -148,17 +143,11 @@ export function HowIWorkSection() {
           </div>
 
           {/* TEXT BLOCKS */}
-          <div className="min-w-0">
+          <div className='min-w-0'>
             {texts.map((text, index) => (
-              <TextBlock
-                key={text.id}
-                text={text}
-                index={index}
-                onActive={setActiveIndex}
-              />
+              <TextBlock key={text.id} text={text} index={index} onActive={setActiveIndex} />
             ))}
           </div>
-
         </div>
       </div>
     </div>
