@@ -86,7 +86,7 @@ describe('ImageCleanupProcessor', () => {
     expect(asMock(mockRedis.del)).toHaveBeenCalledWith(ALL_IMAGE_CACHE_KEY, 'image:1', 'image:2');
   });
 
-  it('should still delete rows when file unlink fails (missing files)', async () => {
+  it('should still delete rows when an S3 object is missing', async () => {
     const pending = [
       { id: '9', file_path: 'uploads/images/missing.jpg', file_name: 'missing.jpg' },
     ];

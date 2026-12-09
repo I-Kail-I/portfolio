@@ -1,9 +1,11 @@
 import {
   DeleteObjectCommand,
+  HeadObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { UPLOAD_DIR } from './image-storage';
 
 interface S3StorageConfig {
@@ -15,8 +17,8 @@ interface S3StorageConfig {
   sessionToken?: string;
 }
 
-export interface StoredImage {
-  buffer: Buffer;
+export interface StoredImageMetadata {
+  contentLength?: number;
   contentType?: string;
 }
 
@@ -67,8 +69,8 @@ export function getMissingS3Config(): string[] {
 }
 
 /**
- * S3-compatible providers (Neon, MinIO, R2, Supabase, …) generally require
- * path-style addressing. Set `S3_FORCE_PATH_STYLE=false` to opt out.
+ * S3-compatible providers generally require path-style addressing.
+ * Set `S3_FORCE_PATH_STYLE=false` to opt out.
  */
 function usePathStyle(): boolean {
   return process.env.S3_FORCE_PATH_STYLE?.toLowerCase() !== 'false';
@@ -104,38 +106,42 @@ const isNotFoundError = (error: unknown): boolean => {
     return false;
   }
   const candidate = error as { name?: string; $metadata?: { httpStatusCode?: number } };
-  return candidate.name === 'NoSuchKey' || candidate.$metadata?.httpStatusCode === 404;
+  return (
+    candidate.name === 'NoSuchKey' ||
+    candidate.name === 'NotFound' ||
+    candidate.$metadata?.httpStatusCode === 404
+  );
 };
 
-/** Uploads an image buffer and returns its object key. */
-export async function uploadImageBuffer(
-  buffer: Buffer,
-  filename: string,
-  mimetype: string,
-): Promise<{ key: string }> {
-  const key = imageObjectKey(filename);
-  await getClient().send(
+/** Creates a short-lived URL for uploading one object directly to S3. */
+export async function createImageUploadUrl(key: string, contentType: string): Promise<string> {
+  return getSignedUrl(
+    getClient(),
     new PutObjectCommand({
       Bucket: getBucket(),
-      Key: key,
-      Body: buffer,
-      ContentType: mimetype,
+      Key: toObjectKey(key),
+      ContentType: contentType,
     }),
+    { expiresIn: 300 },
   );
-  return { key };
 }
 
-/** Reads an image object back. Returns null when the key does not exist. */
-export async function getImageObject(key: string): Promise<StoredImage | null> {
+/** Creates a short-lived URL for reading an image directly from S3. */
+export async function createImageDownloadUrl(key: string): Promise<string> {
+  return getSignedUrl(
+    getClient(),
+    new GetObjectCommand({ Bucket: getBucket(), Key: toObjectKey(key) }),
+    { expiresIn: 3600 },
+  );
+}
+
+/** Reads S3 object metadata without transferring the image bytes. */
+export async function getImageObjectMetadata(key: string): Promise<StoredImageMetadata | null> {
   try {
     const result = await getClient().send(
-      new GetObjectCommand({ Bucket: getBucket(), Key: toObjectKey(key) }),
+      new HeadObjectCommand({ Bucket: getBucket(), Key: toObjectKey(key) }),
     );
-    if (!result.Body) {
-      return null;
-    }
-    const bytes = await result.Body.transformToByteArray();
-    return { buffer: Buffer.from(bytes), contentType: result.ContentType };
+    return { contentLength: result.ContentLength, contentType: result.ContentType };
   } catch (error) {
     if (isNotFoundError(error)) {
       return null;

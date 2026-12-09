@@ -24,6 +24,25 @@ services:
     environment:
       REDIS_PASSWORD: development_redis_password
 
+  rustfs:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    container_name: RustFS_dev
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: portfolio_dev_access
+      RUSTFS_SECRET_KEY: portfolio_dev_secret_change_me
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data_dev:/data
+    command: ["/data"]
+
 volumes:
   postgres_data_dev:
   redis_data_dev:
+  rustfs_data_dev:

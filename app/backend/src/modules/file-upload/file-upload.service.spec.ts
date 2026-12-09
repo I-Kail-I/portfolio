@@ -1,10 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { describe, expect, it, beforeEach, afterEach, jest, type Mock } from 'bun:test';
-import { ImageStatus } from '@/generated/prisma/enums';
+import { describe, expect, it, beforeEach, jest, type Mock } from 'bun:test';
 import { PrismaService } from '@/lib/prisma/prisma.service';
 import { RedisService } from '@/lib/redis/redis.service';
-import { ALL_IMAGE_CACHE_KEY } from '../image/image.service';
+import { ImageStatus } from '@/generated/prisma/enums';
 import { FileUploadService } from './file-upload.service';
 
 const asMock = <T extends (...args: any[]) => any>(fn: unknown): Mock<T> => fn as Mock<T>;
@@ -13,6 +12,7 @@ const mockPrisma = {
   image: {
     create: jest.fn(),
     findUnique: jest.fn(),
+    update: jest.fn(),
   },
 };
 
@@ -20,26 +20,14 @@ const mockRedis = {
   del: jest.fn().mockResolvedValue(1),
 };
 
-function createMockFile(overrides = {}) {
-  return {
-    originalname: 'photo.jpg',
-    mimetype: 'image/jpeg',
-    size: 100,
-    filename: 'abc.jpg',
-    path: 'uploads/images/abc.jpg',
-    ...overrides,
-  };
-}
-
-function createMockImage(overrides = {}) {
+function createMockImage() {
   return {
     id: '1',
     file_path: 'uploads/images/abc.jpg',
     file_name: 'abc.jpg',
     mime_type: 'image/jpeg',
-    status: ImageStatus.pending,
+    status: ImageStatus.active,
     created_at: new Date(),
-    ...overrides,
   };
 }
 
@@ -60,49 +48,37 @@ describe('FileUploadService', () => {
     service = module.get<FileUploadService>(FileUploadService);
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
 
-  describe('saveImage', () => {
-    it('should save an image record and invalidate the list cache', async () => {
-      const file = createMockFile();
-      const image = createMockImage();
-      asMock(mockPrisma.image.create).mockResolvedValue(image);
+  describe('createUpload', () => {
+    it('rejects unsupported content types before accessing S3', async () => {
+      await expect(service.createUpload('text/plain', 100)).rejects.toThrow(BadRequestException);
+      expect(asMock(mockPrisma.image.create)).not.toHaveBeenCalled();
+    });
 
-      const result = await service.saveImage(file);
-
-      expect(result).toEqual(image);
-      expect(asMock(mockPrisma.image.create)).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          file_path: file.path,
-          file_name: file.filename,
-          mime_type: file.mimetype,
-          status: 'active',
-        }),
-      });
-      expect(asMock(mockRedis.del)).toHaveBeenCalledWith(ALL_IMAGE_CACHE_KEY);
+    it('rejects invalid or oversized images', async () => {
+      await expect(service.createUpload('image/jpeg', 0)).rejects.toThrow(BadRequestException);
+      await expect(service.createUpload('image/jpeg', 5 * 1024 * 1024 + 1)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(asMock(mockPrisma.image.create)).not.toHaveBeenCalled();
     });
   });
 
   describe('getImage', () => {
-    it('should return the image when found', async () => {
+    it('returns the image when found', async () => {
       const image = createMockImage();
       asMock(mockPrisma.image.findUnique).mockResolvedValue(image);
 
-      const result = await service.getImage(image.id);
-
-      expect(result).toEqual(image);
+      await expect(service.getImage(image.id)).resolves.toEqual(image);
       expect(asMock(mockPrisma.image.findUnique)).toHaveBeenCalledWith({
         where: { id: image.id },
       });
     });
 
-    it('should throw NotFoundException when image is not found', async () => {
+    it('throws NotFoundException when the image is not found', async () => {
       asMock(mockPrisma.image.findUnique).mockResolvedValue(null);
 
       await expect(service.getImage('nope')).rejects.toThrow(NotFoundException);

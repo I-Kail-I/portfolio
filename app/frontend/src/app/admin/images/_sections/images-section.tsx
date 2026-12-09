@@ -4,14 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
@@ -94,7 +87,7 @@ export function ImagesSection() {
         <Card className='mx-auto w-full max-w-md'>
           <CardHeader>
             <CardTitle>Upload image</CardTitle>
-            <CardDescription>New uploads start with pending status.</CardDescription>
+            Images upload directly to S3 and are verified before they become active.
           </CardHeader>
 
           <form onSubmit={onSubmit}>

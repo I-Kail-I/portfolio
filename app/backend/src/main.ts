@@ -5,8 +5,7 @@ import helmet from 'helmet';
 import { AppModule } from '@/app.module';
 import { Logger } from 'nestjs-pino';
 import cookieParser from 'cookie-parser';
-import { isDevelopment, isProduction } from './utils/check-env';
-import { getMissingS3Config } from './modules/file-upload/storage/s3-storage';
+import { isDevelopment } from './utils/check-env';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
@@ -16,21 +15,6 @@ async function bootstrap() {
 
   const PORT = Number(process.env.PORT ?? 8000);
 
-  // In production every image lives in S3-compatible storage. Print the config
-  // status at boot so a misconfiguration is obvious in the deploy logs instead
-  // of surfacing later as an opaque 500 on upload.
-  if (isProduction) {
-    const missing = getMissingS3Config();
-    if (missing.length > 0) {
-      console.warn(`[startup] S3 storage is missing env: ${missing.join(', ')}`);
-    } else {
-      console.log('[startup] S3 storage is configured');
-    }
-  }
-
-  // The frontend talks to the API directly (no reverse proxy), so allow its
-  // origin(s) and credentials (session cookie). FRONTEND_URL may be a
-  // comma-separated list.
   const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:3000')
     .split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))

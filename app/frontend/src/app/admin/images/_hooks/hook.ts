@@ -2,12 +2,22 @@ import { axiosInstance } from '@/lib/axios';
 import { ImageListSchema, ImageSchema, type Image } from '../images.dto';
 
 export async function uploadImage(file: File): Promise<Image> {
-  const formData = new FormData();
-  formData.append('file', file);
+  const { data } = await axiosInstance.post('/file-upload/upload', {
+    contentType: file.type,
+    size: file.size,
+  });
 
-  const response = await axiosInstance.post('/file-upload/upload', formData);
+  const uploadResponse = await fetch(data.uploadUrl as string, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  });
+  if (!uploadResponse.ok) {
+    throw new Error(`S3 upload failed with status ${uploadResponse.status}`);
+  }
 
-  return ImageSchema.parse(response.data);
+  const completed = await axiosInstance.post(`/file-upload/${data.image.id}/complete`);
+  return ImageSchema.parse(completed.data);
 }
 
 export async function fetchGalleryImages(): Promise<Image[]> {

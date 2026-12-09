@@ -1,22 +1,7 @@
-import { createReadStream, existsSync } from 'node:fs';
-import { join } from 'node:path';
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  Post,
-  StreamableFile,
-  UploadedFile,
-  UseGuards,
-  UseInterceptors,
-} from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOkResponse } from '@nestjs/swagger';
-import { isProduction } from '@/utils/check-env';
+import { Body, Controller, Get, Param, Post, Redirect, UseGuards } from '@nestjs/common';
+import { ApiOkResponse, ApiParam } from '@nestjs/swagger';
 import { FileUploadService } from './file-upload.service';
-import { imageMulterOptions, type MulterFile, UPLOAD_DIR } from './storage/image-storage';
-import { getImageObject } from './storage/s3-storage';
+import { CreateImageUploadDto } from './dto/create-image-upload.dto';
 import { PassportSessionGuard } from '../auth/passport-session.guard';
 
 @Controller('file-upload')
@@ -24,47 +9,26 @@ export class FileUploadController {
   constructor(private readonly fileUploadService: FileUploadService) {}
 
   @UseGuards(PassportSessionGuard)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        file: { type: 'string', format: 'binary' },
-      },
-    },
-  })
-  @ApiOkResponse({ description: 'Image uploaded successfully' })
+  @ApiOkResponse({ description: 'Short-lived S3 upload URL and pending image record' })
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file', imageMulterOptions))
-  uploadImage(@UploadedFile() file: MulterFile) {
-    return this.fileUploadService.saveImage(file);
+  createUpload(@Body() body: CreateImageUploadDto) {
+    return this.fileUploadService.createUpload(body.contentType, body.size);
   }
 
-  @ApiOkResponse({ description: 'Image file' })
+  @UseGuards(PassportSessionGuard)
+  @ApiOkResponse({ description: 'Image upload verified and activated' })
+  @Post(':id/complete')
+  completeUpload(@Param('id') id: string) {
+    return this.fileUploadService.completeUpload(id);
+  }
+
+  @ApiParam({ name: 'id', type: String, description: 'Image ID' })
+  @ApiOkResponse({ description: 'Redirects to the S3 image object' })
   @Get(':id')
+  @Redirect()
   async getImage(@Param('id') id: string) {
     const image = await this.fileUploadService.getImage(id);
-
-    // Production: read the object from S3-compatible storage and stream it back.
-    if (isProduction) {
-      const stored = await getImageObject(image.file_path);
-      if (!stored) {
-        throw new NotFoundException('Image file not found');
-      }
-      return new StreamableFile(stored.buffer, {
-        type: stored.contentType ?? image.mime_type,
-        disposition: `inline; filename="${image.file_name}"`,
-      });
-    }
-
-    // Development: serve the file straight from the local uploads folder.
-    const filePath = join(process.cwd(), UPLOAD_DIR, image.file_name);
-    if (!existsSync(filePath)) {
-      throw new NotFoundException('Image file not found');
-    }
-    return new StreamableFile(createReadStream(filePath), {
-      type: image.mime_type,
-      disposition: `inline; filename="${image.file_name}"`,
-    });
+    const url = await this.fileUploadService.createDownloadUrl(image.file_path);
+    return { url, statusCode: 302 };
   }
 }
