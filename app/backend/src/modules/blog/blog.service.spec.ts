@@ -227,7 +227,7 @@ describe('BlogService', () => {
       expect(result).toEqual(expected);
       expect(asMock(mockPrisma.blog.update)).toHaveBeenCalledWith({
         where: { id: '1' },
-        data: { ...updateDto },
+        data: { ...updateDto, image: { disconnect: true } },
       });
       expect(asMock(mockRedis.del)).toHaveBeenCalledWith(ALL_BLOG_CACHE_KEY);
       expect(asMock(mockRedis.del)).toHaveBeenCalledWith(blogCacheKey('1'));

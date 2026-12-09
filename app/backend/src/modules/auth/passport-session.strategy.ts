@@ -17,7 +17,8 @@ export const SESSION_REDIS_PREFIX = 'session:';
 export const sessionRedisKey = (token: string): string => `${SESSION_REDIS_PREFIX}${token}`;
 export const sessionCookieOptions = {
   httpOnly: true,
-  sameSite: 'lax' as const,
+  // Cross-origin frontend/backend deployments need SameSite=None + Secure.
+  sameSite: isProduction ? ('none' as const) : ('lax' as const),
   secure: isProduction,
   path: '/',
 };

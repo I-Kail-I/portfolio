@@ -15,7 +15,18 @@ async function bootstrap() {
 
   const PORT = Number(process.env.PORT ?? 8000);
 
-  app.enableCors({ origin: process.env.FRONTEND_URL });
+  // The frontend talks to the API directly (no reverse proxy), so allow its
+  // origin(s) and credentials (session cookie). FRONTEND_URL may be a
+  // comma-separated list.
+  const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+  });
 
   // Enable and app using helper
   app.useLogger(app.get(Logger));
@@ -33,7 +44,12 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // Middlewares
-  app.use(helmet());
+  app.use(
+    helmet({
+      // Images are embedded cross-origin by the frontend.
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(cookieParser());
 
   // This is for the swagger docs, it by default is only available in development

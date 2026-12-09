@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "cp -r .next/static .next/standalone/app/frontend/.next/ && cp -r public .next/standalone/app/frontend/ && bun .next/standalone/app/frontend/server.js",
+    "start": "next start",
     "format": "bun run --cwd ../.. format:frontend",
     "lint": "bun run --cwd ../.. lint:frontend",
     "test": "bun test",

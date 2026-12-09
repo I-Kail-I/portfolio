@@ -1,12 +1,13 @@
+import { publicApiBaseUrl } from './api';
+
 /**
- * Public byte-stream URL for an uploaded image record.
+ * Public URL for an uploaded image record.
  *
  * @remarks
- * Points at GET /file-upload/:id (proxied under the API prefix),
- * not at the stored `image_url` path, which is a backend-relative
- * file path and never directly servable.
+ * Points at `GET /file-upload/:id` on the backend. The backend streams the
+ * image bytes (from local disk in development, from S3-compatible storage in
+ * production), so this URL can be loaded directly by the browser.
  */
 export function imageFileUrl(id: string): string {
-  const prefix = process.env.NEXT_PUBLIC_API_PREFIX ?? '/api';
-  return `${prefix}/file-upload/${id}`;
+  return `${publicApiBaseUrl}/file-upload/${encodeURIComponent(id)}`;
 }

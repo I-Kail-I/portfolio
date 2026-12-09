@@ -29,6 +29,8 @@ services:
       context: .
       dockerfile: ./app/frontend/Dockerfile
       target: prod
+      args:
+        NEXT_PUBLIC_API_PREFIX: ${NEXT_PUBLIC_API_PREFIX:-http://localhost:8000/api}
     container_name: Frontend_prod
     restart: unless-stopped
     depends_on:

@@ -16,8 +16,8 @@ RUN bun install --frozen-lockfile --filter frontend
 COPY app/frontend ./app/frontend
 
 # Public variables are baked in at build time
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_PREFIX
+ENV NEXT_PUBLIC_API_PREFIX=$NEXT_PUBLIC_API_PREFIX
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build Next.js app (creates .next)
