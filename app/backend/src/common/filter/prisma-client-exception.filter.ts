@@ -1,12 +1,15 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
-import { Response } from 'express';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nestjs/common';
+import { Request, Response } from 'express';
 import { Prisma } from '@/generated/prisma/client';
 
 @Catch(Prisma.PrismaClientKnownRequestError)
 export class PrismaClientExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(PrismaClientExceptionFilter.name);
+
   catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
 
     switch (exception.code) {
       // Status for unique constraint violation
@@ -31,6 +34,12 @@ export class PrismaClientExceptionFilter implements ExceptionFilter {
         break;
       }
       default:
+        // Unmapped Prisma errors used to become a silent 500. Log them so the
+        // real code/message shows up in production instead of vanishing.
+        this.logger.error(
+          `Unhandled Prisma error ${exception.code} on ${request.method} ${request.url}: ${exception.message}`,
+          exception.stack,
+        );
         response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
           statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
           message: 'Internal server error',

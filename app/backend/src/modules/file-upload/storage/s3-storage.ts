@@ -34,8 +34,8 @@ export function imageObjectKey(filename: string): string {
   return toObjectKey(`${UPLOAD_DIR}/${filename}`);
 }
 
-function readConfig(): S3StorageConfig {
-  const config: S3StorageConfig = {
+function buildConfig(): S3StorageConfig {
+  return {
     endpoint: process.env.AWS_ENDPOINT_URL_S3 ?? '',
     accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? '',
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? '',
@@ -43,15 +43,27 @@ function readConfig(): S3StorageConfig {
     bucket: process.env.S3_BUCKET ?? '',
     sessionToken: process.env.AWS_SESSION_TOKEN,
   };
+}
 
-  const missing = (Object.keys(config) as (keyof S3StorageConfig)[]).filter(
+function missingConfigKeys(config: S3StorageConfig): (keyof S3StorageConfig)[] {
+  return (Object.keys(config) as (keyof S3StorageConfig)[]).filter(
     (key) => key !== 'sessionToken' && !config[key],
   );
+}
+
+function readConfig(): S3StorageConfig {
+  const config = buildConfig();
+  const missing = missingConfigKeys(config);
   if (missing.length > 0) {
     throw new Error(`S3 storage is not configured. Missing: ${missing.join(', ')}`);
   }
 
   return config;
+}
+
+/** Lists the S3 env vars that are still missing (empty means fully configured). */
+export function getMissingS3Config(): string[] {
+  return missingConfigKeys(buildConfig());
 }
 
 /**
